@@ -1,0 +1,5 @@
+demo-scrapping: '1.0'  # Version de mon app
+
+Docker:  # Définition des services
+  build: docker build -t demo-scrapping .
+  run: docker run -p 5000:5000 --rm demo-scrapping

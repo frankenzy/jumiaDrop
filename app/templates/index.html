@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Jumia Scraper</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Recherche de produits Jumia</h1>
+        
+        <form method="POST">
+            <input type="text" name="keyword" placeholder="Entrez un produit (ex: téléphone)" required>
+            <button type="submit">Rechercher</button>
+        </form>
+
+
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if products %}
+            <h2>Résultats pour "{{ keyword }}" ({{ products|length }} produits)</h2>
+
+
+
+            <div class="results">
+                {% for product in products %}
+                    <div class="product-card">
+                        <h3>{{ product.title }}</h3>
+                        <div class="price">{{ product.price }}</div>
+                        <a href="{{ product.product_url}}" target="_blank">Voir sur Jumia</a>
+                         <div class="image-container">
+                            <img src="{{ product.image_url }}" alt="{{ product.title }}" onerror="this.src='/static/no-image.png'">
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

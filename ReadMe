@@ -1,0 +1,16 @@
+How to Run This Project
+
+Created a Python virtual environment with:
+python3 -m venv venv
+
+Activated the virtual environment and installed the required dependencies:
+source venv/bin/activate
+pip install -r requirements.txt
+
+Started the Flask application:
+python run.py
+
+
+The application is now running on:
+http://127.0.0.1:5000
+http://192.168.1.101:5000
