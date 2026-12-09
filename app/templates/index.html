@@ -1,24 +1,27 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Le meilleur prix</title>
+    <title>C'BON</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 </head>
+
 <body class="bg-white font-sans text-neutral-900 antialiased">
     <main class="mx-auto max-w-6xl px-6">
-        <header class="text-center {% if keyword or error %}pt-16 pb-12{% else %}pt-40 pb-16{% endif %}" data-animate="hero">
-            <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">Le meilleur prix.</h1>
-            <p class="mt-4 text-xl text-neutral-500">Les articles Jumia, du moins cher au plus cher.</p>
+        <header class="text-center {% if keyword or error %}pt-16 pb-12{% else %}pt-40 pb-16{% endif %}"
+            data-animate="hero">
+            <h1 class="text-5xl font-semibold tracking-tight sm:text-6xl">C'BON.</h1>
+            <p class="mt-4 text-xl text-neutral-500">Trouvez le meilleur prix sur Jumia.</p>
 
             <form method="POST" id="search-form"
-                  class="mx-auto mt-10 flex max-w-xl items-center rounded-full bg-neutral-100 p-1.5 transition focus-within:bg-white focus-within:ring-1 focus-within:ring-neutral-300 focus-within:shadow-lg">
+                class="mx-auto mt-10 flex max-w-xl items-center rounded-full bg-neutral-100 p-1.5 transition focus-within:bg-white focus-within:ring-1 focus-within:ring-neutral-300 focus-within:shadow-lg">
                 <input type="text" name="keyword" value="{{ keyword or '' }}" required autofocus
-                       placeholder="Rechercher un article"
-                       class="min-w-0 flex-1 bg-transparent px-5 py-3 text-lg outline-none placeholder:text-neutral-400">
+                    placeholder="Rechercher un article"
+                    class="min-w-0 flex-1 bg-transparent px-5 py-3 text-lg outline-none placeholder:text-neutral-400">
                 <button type="submit" id="search-button"
-                        class="rounded-full bg-neutral-900 px-6 py-3 font-medium text-white transition hover:bg-neutral-700 active:scale-95 disabled:opacity-40">
+                    class="rounded-full bg-neutral-900 px-6 py-3 font-medium text-white transition hover:bg-neutral-700 active:scale-95 disabled:opacity-40">
                     Rechercher
                 </button>
             </form>
@@ -30,33 +33,34 @@
         </header>
 
         {% if error %}
-            <p class="mx-auto max-w-xl rounded-2xl bg-red-50 px-6 py-4 text-center text-red-700">{{ error }}</p>
+        <p class="mx-auto max-w-xl rounded-2xl bg-red-50 px-6 py-4 text-center text-red-700">{{ error }}</p>
         {% elif products %}
-            <section id="results" class="pb-24">
-                <p class="mb-10 text-sm text-neutral-500">{{ products|length }} résultats pour « {{ keyword }} »</p>
+        <section id="results" class="pb-24">
+            <p class="mb-10 text-sm text-neutral-500">{{ products|length }} résultats pour « {{ keyword }} »</p>
 
-                <ul class="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
-                    {% for product in products %}
-                        <li data-animate="card">
-                            <a href="{{ product.product_url }}" target="_blank" rel="noopener" class="group block">
-                                <div class="aspect-square overflow-hidden rounded-3xl bg-neutral-100">
-                                    <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy"
-                                         onerror="this.onerror = null; this.style.visibility = 'hidden'"
-                                         class="size-full object-contain p-6 mix-blend-multiply transition duration-500 group-hover:scale-105">
-                                </div>
-                                <h2 class="mt-4 line-clamp-2 text-sm text-neutral-600">{{ product.title }}</h2>
-                                <p class="mt-1 text-lg font-semibold">{{ product.price }}</p>
-                            </a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </section>
+            <ul class="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
+                {% for product in products %}
+                <li data-animate="card">
+                    <a href="{{ product.product_url }}" target="_blank" rel="noopener" class="group block">
+                        <div class="aspect-square overflow-hidden rounded-3xl bg-neutral-100">
+                            <img src="{{ product.image_url }}" alt="{{ product.title }}" loading="lazy"
+                                onerror="this.onerror = null; this.style.visibility = 'hidden'"
+                                class="size-full object-contain p-6 mix-blend-multiply transition duration-500 group-hover:scale-105">
+                        </div>
+                        <h2 class="mt-4 line-clamp-2 text-sm text-neutral-600">{{ product.title }}</h2>
+                        <p class="mt-1 text-lg font-semibold">{{ product.price }}</p>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
         {% elif keyword %}
-            <p id="results" class="pb-24 text-center text-neutral-500">Aucun article trouvé pour « {{ keyword }} ».</p>
+        <p id="results" class="pb-24 text-center text-neutral-500">Aucun article trouvé pour « {{ keyword }} ».</p>
         {% endif %}
     </main>
 
     <script src="{{ url_for('static', filename='vendor/motion.js') }}"></script>
     <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
+
 </html>
