@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@source "../../templates";
+@source "../app.js";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+}

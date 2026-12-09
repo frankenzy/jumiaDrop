@@ -1,0 +1,13 @@
+{
+  "name": "demo-scrapping",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i app/static/src/input.css -o app/static/app.css --minify && mkdir -p app/static/vendor && cp node_modules/motion/dist/motion.js app/static/vendor/motion.js",
+    "dev": "tailwindcss -i app/static/src/input.css -o app/static/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "motion": "^15.0.2",
+    "tailwindcss": "^4.3.5"
+  }
+}
