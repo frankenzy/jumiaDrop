@@ -1,7 +1,7 @@
 import { animate, easeOut, formatPrice, inView, reduceMotion, stagger } from './utils.js';
 import { openProductSheet } from './product-sheet.js';
 import './favorites.js';
-import { getDefaultPages, getPages, onPagesChange, setPages } from './pages.js';
+import { getRange, isDefaultRange, onPagesChange, rangeParameter, setRangeFromParameter } from './pages.js';
 
 const $ = (id) => document.getElementById(id);
 const hero = $('hero');
@@ -188,12 +188,14 @@ function startSearch(keyword) {
     statusText.textContent = 'Recherche en cours…';
     pagesReceived = 0;
 
-    eventSource = new EventSource(`/search/stream?q=${encodeURIComponent(keyword)}&pages=${getPages()}`);
+    eventSource = new EventSource(`/search/stream?q=${encodeURIComponent(keyword)}&pages=${rangeParameter()}`);
 
     eventSource.addEventListener('products', (event) => {
         products.push(...JSON.parse(event.data));
         pagesReceived += 1;
-        statusText.textContent = `Recherche en cours… page ${pagesReceived} sur ${getPages()} · ${products.length} articles trouvés`;
+        const { first, last } = getRange();
+        statusText.textContent = `Recherche en cours… page ${first + pagesReceived - 1} (${pagesReceived} sur ${last - first + 1})`
+            + ` · ${products.length} articles trouvés`;
         refreshBrandOptions();
         render();
     });
@@ -211,9 +213,9 @@ function startSearch(keyword) {
 
 /* ---------- Événements ---------- */
 
-// URL partageable : le nombre de pages n'y figure que s'il diffère du réglage par défaut.
+// URL partageable : l'intervalle de pages n'y figure que s'il diffère du réglage par défaut.
 function searchUrl(keyword) {
-    const pagesParameter = getPages() === getDefaultPages() ? '' : `&pages=${getPages()}`;
+    const pagesParameter = isDefaultRange() ? '' : `&pages=${rangeParameter()}`;
     return `/?q=${encodeURIComponent(keyword)}${pagesParameter}`;
 }
 
@@ -229,11 +231,11 @@ window.addEventListener('popstate', () => {
     const parameters = new URLSearchParams(location.search);
     const keyword = parameters.get('q') || '';
     input.value = keyword;
-    setPages(parameters.get('pages') ?? getDefaultPages());
+    setRangeFromParameter(parameters.get('pages'));
     if (keyword) startSearch(keyword);
 });
 
-// Nouveau nombre de pages validé dans la fenêtre « Pages » : la recherche en cours est relancée.
+// Nouvel intervalle validé dans la fenêtre « Pages » : la recherche en cours est relancée.
 onPagesChange(() => {
     const keyword = input.value.trim();
     if (!keyword) return;
@@ -278,7 +280,7 @@ if (!reduceMotion) {
 }
 
 // Page ouverte avec ?q=… (lien partagé, rechargement) : la recherche démarre directement.
-setPages(new URLSearchParams(location.search).get('pages') ?? getDefaultPages());
+setRangeFromParameter(new URLSearchParams(location.search).get('pages'));
 if (input.value.trim()) {
     startSearch(input.value.trim());
 }

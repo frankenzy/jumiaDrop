@@ -6,29 +6,3 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
 }
-
-/* Curseur « Pages » : la partie 1 → N est grisée (--fill est mis à jour par pages.js). */
-.pages-range {
-  appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: linear-gradient(to right, var(--color-neutral-400) var(--fill, 0%), var(--color-neutral-200) var(--fill, 0%));
-  cursor: pointer;
-}
-.pages-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background: white;
-  border: 1px solid var(--color-neutral-200);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
-}
-.pages-range::-moz-range-thumb {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  background: white;
-  border: 1px solid var(--color-neutral-200);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
-}

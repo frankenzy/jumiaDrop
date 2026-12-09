@@ -170,34 +170,35 @@
     </dialog>
 
     <dialog id="pages-sheet"
-            class="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-sm">
+            class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-sm">
         <div class="relative p-6 sm:p-8">
             <button type="button" data-close aria-label="Fermer"
                     class="absolute right-4 top-4 size-9 rounded-full bg-neutral-100 text-lg text-neutral-500 transition hover:bg-neutral-200">×</button>
             <h2 class="text-2xl font-semibold">Pages à parcourir</h2>
-            <p class="mt-1 text-sm text-neutral-500">Jumia affiche 40 articles par page, du moins cher au plus cher.</p>
+            <p class="mt-1 text-sm text-neutral-500">Touchez la première page, puis la dernière. Jumia affiche 40 articles par page, du moins cher au plus cher.</p>
 
-            <p class="mt-8 text-center">
-                <span id="pages-value" class="text-6xl font-semibold tracking-tight">{{ default_pages }}</span>
-                <span class="text-neutral-500">pages</span>
-            </p>
+            <p id="pages-value" class="mt-6 text-center text-4xl font-semibold tracking-tight"></p>
             <p id="pages-estimate" class="mt-1 text-center text-sm text-neutral-500"></p>
 
-            <input type="range" id="pages-range" min="1" max="{{ max_pages_limit }}" value="{{ default_pages }}"
-                   data-default="{{ default_pages }}" aria-label="Nombre de pages" class="pages-range mt-8 w-full">
-            <div class="mt-2 flex justify-between text-xs text-neutral-400">
-                <span>1</span><span>{{ max_pages_limit }}</span>
+            <div class="mt-6 flex items-center justify-between">
+                <button type="button" id="pages-previous" aria-label="Pages précédentes"
+                        class="size-9 rounded-full text-xl text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-25">‹</button>
+                <p id="pages-block-label" class="text-sm font-semibold"></p>
+                <button type="button" id="pages-next" aria-label="Pages suivantes"
+                        class="size-9 rounded-full text-xl text-neutral-500 transition hover:bg-neutral-100 disabled:opacity-25">›</button>
             </div>
+            <div id="pages-grid" data-default="{{ default_pages }}" data-limit="{{ max_pages_limit }}"
+                 class="mt-2 grid grid-cols-10 gap-y-1 text-sm"></div>
 
             <div class="mt-6 flex flex-wrap justify-center gap-2 text-sm">
                 {% for preset in [5, 10, 20, 50, 100, 200] if preset <= max_pages_limit %}
                     <button type="button" data-pages-preset="{{ preset }}"
-                            class="rounded-full bg-neutral-100 px-4 py-1.5 transition hover:bg-neutral-200 aria-pressed:bg-neutral-900 aria-pressed:text-white">{{ preset }}</button>
+                            class="rounded-full bg-neutral-100 px-4 py-1.5 transition hover:bg-neutral-200 aria-pressed:bg-neutral-900 aria-pressed:text-white">1–{{ preset }}</button>
                 {% endfor %}
             </div>
 
             <button type="button" id="pages-apply"
-                    class="mt-8 w-full rounded-full bg-neutral-900 py-3 font-medium text-white transition hover:bg-neutral-700 active:scale-[0.98]">
+                    class="mt-8 w-full rounded-full bg-neutral-900 py-3 font-medium text-white transition hover:bg-neutral-700 active:scale-[0.98] disabled:opacity-40">
                 Appliquer
             </button>
         </div>

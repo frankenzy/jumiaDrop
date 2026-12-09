@@ -15,7 +15,7 @@ class ScraperService:
     def __init__(self, base_url: str = "https://www.jumia.ci", cache_ttl_seconds: int = 1800):
         self.base_url = base_url
         self.cache_ttl_seconds = cache_ttl_seconds
-        # Recherches terminées : clé (mot-clé normalisé, nombre de pages) → (heure d'enregistrement, produits).
+        # Recherches terminées : clé (mot-clé normalisé, première page, dernière page) → (heure d'enregistrement, produits).
         self._cache = {}
 
     @staticmethod
@@ -124,20 +124,20 @@ class ScraperService:
         return (image_tag["data-src"] if image_tag and image_tag.has_attr("data-src")
                 else (image_tag["src"] if image_tag else "Pas d'image"))
 
-    def stream_search(self, keyword: str, max_pages: int) -> Iterator[List[Product]]:
+    def stream_search(self, keyword: str, first_page: int, last_page: int) -> Iterator[List[Product]]:
         """Renvoie les produits page par page, au fur et à mesure de leur récupération.
 
         Une recherche identique terminée depuis moins de cache_ttl_seconds est renvoyée
         d'un bloc depuis le cache, sans solliciter Jumia.
         """
-        cache_key = (self.normalize_text(keyword).strip(), max_pages)
+        cache_key = (self.normalize_text(keyword).strip(), first_page, last_page)
         cached = self._cache.get(cache_key)
         if cached and time.monotonic() - cached[0] < self.cache_ttl_seconds:
             yield cached[1]
             return
 
         all_products = []
-        for products in self._fetch_pages(keyword, max_pages):
+        for products in self._fetch_pages(keyword, first_page, last_page):
             all_products.extend(products)
             yield products
 
@@ -147,7 +147,7 @@ class ScraperService:
         self._cache = {key: entry for key, entry in self._cache.items() if now - entry[0] < self.cache_ttl_seconds}
         self._cache[cache_key] = (now, all_products)
 
-    def _fetch_pages(self, keyword: str, max_pages: int) -> Iterator[List[Product]]:
+    def _fetch_pages(self, keyword: str, first_page: int, last_page: int) -> Iterator[List[Product]]:
         seen_urls = set()
 
         with sync_playwright() as playwright:
@@ -155,7 +155,7 @@ class ScraperService:
             try:
                 browser_page = browser.new_page(locale="fr-FR")
 
-                for page in range(1, max_pages + 1):
+                for page in range(first_page, last_page + 1):
                     url = f"{self.base_url}/catalog/?q={keyword.replace(' ', '+')}&sort=lowest-price&page={page}"
                     products = self.parse_products(self.fetch_page(browser_page, url))
                     if not products:

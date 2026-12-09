@@ -9,6 +9,18 @@ scraper_service = ScraperService()
 price_history = PriceHistoryService(Config.DATABASE_PATH)
 
 
+def parse_page_range(value: str, default_last_page: int, limit: int):
+    """« 6-10 » → (6, 10) ; « 20 » → (1, 20). Bornes ramenées entre 1 et limit ; valeur illisible → (1, défaut)."""
+    first, _, last = (value or '').partition('-')
+    try:
+        first_page, last_page = (int(first), int(last)) if last else (1, int(first))
+    except ValueError:
+        return 1, default_last_page
+    first_page = min(max(first_page, 1), limit)
+    last_page = min(max(last_page, first_page), limit)
+    return first_page, last_page
+
+
 def server_sent_event(event: str, data) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
@@ -27,13 +39,13 @@ def search_stream():
     if not keyword:
         return {"error": "Paramètre q manquant"}, 400
 
-    # Nombre de pages choisi par le visiteur (bouton « Pages »), ramené entre 1 et MAX_PAGES_LIMIT.
-    requested_pages = request.args.get('pages', type=int) or current_app.config['MAX_PAGES']
-    max_pages = min(max(requested_pages, 1), current_app.config['MAX_PAGES_LIMIT'])
+    # Intervalle de pages choisi par le visiteur (bouton « Pages »).
+    first_page, last_page = parse_page_range(request.args.get('pages'), current_app.config['MAX_PAGES'],
+                                             current_app.config['MAX_PAGES_LIMIT'])
 
     def events():
         try:
-            for products in scraper_service.stream_search(keyword, max_pages):
+            for products in scraper_service.stream_search(keyword, first_page, last_page):
                 # Chaque recherche alimente l'historique des prix (un relevé par produit et par jour).
                 prices = {product.product_url: product.price_value for product in products}
                 price_history.record(prices)
