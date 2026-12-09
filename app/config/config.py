@@ -10,7 +10,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'votre_cle_secrete')
-    DEBUG = os.environ.get('FLASK_DEBUG', True)
+    DEBUG = os.environ.get('FLASK_DEBUG', '1') == '1'
     BASE_URL = "https://www.jumia.ci"
     MAX_PAGES = 5  # Résultats triés par prix croissant côté Jumia : les premières pages suffisent.
     MAX_PAGES_LIMIT = 200  # Plafond du réglage « Pages » proposé au visiteur (~3 s par page).

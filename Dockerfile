@@ -1,10 +1,14 @@
-FROM python:3.9-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && playwright install --with-deps chromium
 
 COPY . .
 
-CMD ["python3", "scraper.py"]
+# Render fournit le port dans $PORT. Un seul worker (Chromium est gourmand en mémoire),
+# des threads pour servir les flux SSE en parallèle, et pas de timeout : une recherche
+# sur 200 pages dure une dizaine de minutes.
+CMD gunicorn run:app --bind 0.0.0.0:${PORT:-5000} --workers 1 --threads 8 --timeout 0

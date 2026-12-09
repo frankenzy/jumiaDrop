@@ -1,0 +1,7 @@
+.git
+.env
+.qodo
+venv/
+node_modules/
+instance/
+__pycache__/

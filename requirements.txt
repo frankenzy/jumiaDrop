@@ -3,3 +3,4 @@ requests==2.31.0
 beautifulsoup4==4.12.2
 playwright==1.65.3
 python-dotenv==1.0.1
+gunicorn==23.0.0
