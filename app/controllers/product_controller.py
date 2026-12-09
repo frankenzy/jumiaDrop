@@ -16,7 +16,9 @@ def server_sent_event(event: str, data) -> str:
 @product_bp.route('/')
 def home():
     # La recherche elle-même est lancée par app.js, qui ouvre le flux /search/stream.
-    return render_template('index.html', keyword=request.args.get('q', '').strip())
+    return render_template('index.html', keyword=request.args.get('q', '').strip(),
+                           default_pages=current_app.config['MAX_PAGES'],
+                           max_pages_limit=current_app.config['MAX_PAGES_LIMIT'])
 
 
 @product_bp.route('/search/stream')
@@ -25,7 +27,9 @@ def search_stream():
     if not keyword:
         return {"error": "Paramètre q manquant"}, 400
 
-    max_pages = current_app.config['MAX_PAGES']
+    # Nombre de pages choisi par le visiteur (bouton « Pages »), ramené entre 1 et MAX_PAGES_LIMIT.
+    requested_pages = request.args.get('pages', type=int) or current_app.config['MAX_PAGES']
+    max_pages = min(max(requested_pages, 1), current_app.config['MAX_PAGES_LIMIT'])
 
     def events():
         try:

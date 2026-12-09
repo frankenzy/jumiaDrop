@@ -1,6 +1,7 @@
 import { animate, easeOut, formatPrice, inView, reduceMotion, stagger } from './utils.js';
 import { openProductSheet } from './product-sheet.js';
 import './favorites.js';
+import { getDefaultPages, getPages, onPagesChange, setPages } from './pages.js';
 
 const $ = (id) => document.getElementById(id);
 const hero = $('hero');
@@ -30,6 +31,7 @@ let products = [];        // Tous les produits reçus pour la recherche en cours
 const cards = new Map();  // product_url → carte <li> déjà créée, réutilisée à chaque affichage.
 let eventSource = null;
 let searching = false;
+let pagesReceived = 0;    // Blocs reçus du flux : un par page Jumia (un seul si la recherche vient du cache).
 
 
 /* ---------- Cartes ---------- */
@@ -184,12 +186,14 @@ function startSearch(keyword) {
 
     setSearching(true);
     statusText.textContent = 'Recherche en cours…';
+    pagesReceived = 0;
 
-    eventSource = new EventSource(`/search/stream?q=${encodeURIComponent(keyword)}`);
+    eventSource = new EventSource(`/search/stream?q=${encodeURIComponent(keyword)}&pages=${getPages()}`);
 
     eventSource.addEventListener('products', (event) => {
         products.push(...JSON.parse(event.data));
-        statusText.textContent = `Recherche en cours… ${products.length} articles trouvés`;
+        pagesReceived += 1;
+        statusText.textContent = `Recherche en cours… page ${pagesReceived} sur ${getPages()} · ${products.length} articles trouvés`;
         refreshBrandOptions();
         render();
     });
@@ -207,18 +211,34 @@ function startSearch(keyword) {
 
 /* ---------- Événements ---------- */
 
+// URL partageable : le nombre de pages n'y figure que s'il diffère du réglage par défaut.
+function searchUrl(keyword) {
+    const pagesParameter = getPages() === getDefaultPages() ? '' : `&pages=${getPages()}`;
+    return `/?q=${encodeURIComponent(keyword)}${pagesParameter}`;
+}
+
 form.addEventListener('submit', (event) => {
     event.preventDefault();
     const keyword = input.value.trim();
     if (!keyword) return;
-    history.pushState(null, '', `/?q=${encodeURIComponent(keyword)}`);
+    history.pushState(null, '', searchUrl(keyword));
     startSearch(keyword);
 });
 
 window.addEventListener('popstate', () => {
-    const keyword = new URLSearchParams(location.search).get('q') || '';
+    const parameters = new URLSearchParams(location.search);
+    const keyword = parameters.get('q') || '';
     input.value = keyword;
+    setPages(parameters.get('pages') ?? getDefaultPages());
     if (keyword) startSearch(keyword);
+});
+
+// Nouveau nombre de pages validé dans la fenêtre « Pages » : la recherche en cours est relancée.
+onPagesChange(() => {
+    const keyword = input.value.trim();
+    if (!keyword) return;
+    history.pushState(null, '', searchUrl(keyword));
+    startSearch(keyword);
 });
 
 relevantToggle.addEventListener('click', () => {
@@ -258,6 +278,7 @@ if (!reduceMotion) {
 }
 
 // Page ouverte avec ?q=… (lien partagé, rechargement) : la recherche démarre directement.
+setPages(new URLSearchParams(location.search).get('pages') ?? getDefaultPages());
 if (input.value.trim()) {
     startSearch(input.value.trim());
 }

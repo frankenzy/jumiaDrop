@@ -13,6 +13,7 @@ class Config:
     DEBUG = os.environ.get('FLASK_DEBUG', True)
     BASE_URL = "https://www.jumia.ci"
     MAX_PAGES = 5  # Résultats triés par prix croissant côté Jumia : les premières pages suffisent.
+    MAX_PAGES_LIMIT = 200  # Plafond du réglage « Pages » proposé au visiteur (~3 s par page).
 
     DATABASE_PATH = os.environ.get('DATABASE_PATH', str(PROJECT_ROOT / "instance" / "cbon.db"))
 

@@ -52,6 +52,10 @@
                             <option value="discount">Plus forte remise</option>
                             <option value="rating">Mieux notés</option>
                         </select>
+                        <button type="button" id="pages-button"
+                                class="rounded-full bg-neutral-100 px-4 py-2 transition hover:bg-neutral-200">
+                            Pages 1–{{ default_pages }}
+                        </button>
                         <button type="button" id="filters-button" aria-expanded="false"
                                 class="rounded-full bg-neutral-100 px-4 py-2 transition hover:bg-neutral-200 aria-expanded:bg-neutral-900 aria-expanded:text-white">
                             Filtres
@@ -162,6 +166,54 @@
                 </form>
                 <p data-sheet="alert-message" class="mt-3 text-sm text-neutral-500"></p>
             </section>
+        </div>
+    </dialog>
+
+    <dialog id="pages-sheet"
+            class="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/30 backdrop:backdrop-blur-sm">
+        <div class="relative p-6 sm:p-8">
+            <button type="button" data-close aria-label="Fermer"
+                    class="absolute right-4 top-4 size-9 rounded-full bg-neutral-100 text-lg text-neutral-500 transition hover:bg-neutral-200">×</button>
+            <h2 class="text-2xl font-semibold">Pages à parcourir</h2>
+            <p class="mt-1 text-sm text-neutral-500">Jumia affiche 40 articles par page, du moins cher au plus cher.</p>
+
+            <p class="mt-8 text-center">
+                <span id="pages-value" class="text-6xl font-semibold tracking-tight">{{ default_pages }}</span>
+                <span class="text-neutral-500">pages</span>
+            </p>
+            <p id="pages-estimate" class="mt-1 text-center text-sm text-neutral-500"></p>
+
+            <input type="range" id="pages-range" min="1" max="{{ max_pages_limit }}" value="{{ default_pages }}"
+                   data-default="{{ default_pages }}" aria-label="Nombre de pages" class="pages-range mt-8 w-full">
+            <div class="mt-2 flex justify-between text-xs text-neutral-400">
+                <span>1</span><span>{{ max_pages_limit }}</span>
+            </div>
+
+            <div class="mt-6 flex flex-wrap justify-center gap-2 text-sm">
+                {% for preset in [5, 10, 20, 50, 100, 200] if preset <= max_pages_limit %}
+                    <button type="button" data-pages-preset="{{ preset }}"
+                            class="rounded-full bg-neutral-100 px-4 py-1.5 transition hover:bg-neutral-200 aria-pressed:bg-neutral-900 aria-pressed:text-white">{{ preset }}</button>
+                {% endfor %}
+            </div>
+
+            <button type="button" id="pages-apply"
+                    class="mt-8 w-full rounded-full bg-neutral-900 py-3 font-medium text-white transition hover:bg-neutral-700 active:scale-[0.98]">
+                Appliquer
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="pages-confirm" role="alertdialog" aria-labelledby="pages-confirm-text"
+            class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/30">
+        <div class="p-6 text-center">
+            <p class="text-lg font-semibold">Recherche longue</p>
+            <p id="pages-confirm-text" class="mt-2 text-sm text-neutral-500"></p>
+            <div class="mt-6 grid grid-cols-2 gap-2">
+                <button type="button" id="pages-confirm-cancel"
+                        class="rounded-full bg-neutral-100 py-2.5 font-medium transition hover:bg-neutral-200">Annuler</button>
+                <button type="button" id="pages-confirm-continue"
+                        class="rounded-full bg-neutral-900 py-2.5 font-medium text-white transition hover:bg-neutral-700">Continuer</button>
+            </div>
         </div>
     </dialog>
 
