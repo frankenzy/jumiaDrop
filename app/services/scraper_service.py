@@ -33,10 +33,19 @@ class ScraperService:
     def fetch_page(self, browser_page: Page, url: str) -> str:
         # Jumia est protégé par Cloudflare, qui renvoie 403 aux requêtes HTTP simples :
         # un vrai navigateur est nécessaire pour passer la vérification.
-        response = browser_page.goto(url, wait_until="domcontentloaded")
-        if response is None or response.status >= 400:
-            status = response.status if response else "aucune réponse"
-            raise RuntimeError(f"Réponse HTTP {status} pour {url}")
+        # Jumia (ou sa vérification Cloudflare) ne répond parfois pas à temps : un second essai suffit en général.
+        for attempt in (1, 2):
+            try:
+                response = browser_page.goto(url, wait_until="domcontentloaded")
+            except PlaywrightTimeoutError:
+                if attempt == 2:
+                    raise
+                continue
+            if response is not None and response.status < 400:
+                break
+            if attempt == 2:
+                status = response.status if response else "aucune réponse"
+                raise RuntimeError(f"Réponse HTTP {status} pour {url}")
 
         try:
             browser_page.wait_for_selector("article.prd", timeout=15000)
