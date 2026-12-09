@@ -6,6 +6,7 @@ python3 -m venv venv
 Activated the virtual environment and installed the required dependencies:
 source venv/bin/activate
 pip install -r requirements.txt
+playwright install chromium
 
 Started the Flask application:
 python run.py

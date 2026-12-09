@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, current_app, render_template, request
 from app.services.scraper_service import ScraperService
 
 product_bp = Blueprint('product', __name__)
@@ -10,7 +10,7 @@ def home():
         keyword = request.form['keyword']
         
         try:
-            products = scraper_service.search_products(keyword)
+            products = scraper_service.search_products(keyword, max_pages=current_app.config['MAX_PAGES'])
             return render_template('index.html', products=products, keyword=keyword)
         
         except Exception as e:

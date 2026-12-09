@@ -1,26 +1,33 @@
 import re
-import requests
 import unicodedata
 from typing import List, Optional
 from bs4 import BeautifulSoup
+from playwright.sync_api import Page, sync_playwright, TimeoutError as PlaywrightTimeoutError
 from app.models.product import Product
 
 class ScraperService:
     def __init__(self, base_url: str = "https://www.jumia.ci"):
         self.base_url = base_url
-        self.headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
-        }
 
     @staticmethod
     def normalize_text(text: str) -> str:
         return ''.join(c for c in unicodedata.normalize('NFD', text) 
                       if unicodedata.category(c) != 'Mn').lower()
 
-    def fetch_page(self, url: str) -> str:
-        response = requests.get(url, headers=self.headers)
-        response.raise_for_status()
-        return response.text
+    def fetch_page(self, browser_page: Page, url: str) -> str:
+        # Jumia est protégé par Cloudflare, qui renvoie 403 aux requêtes HTTP simples :
+        # un vrai navigateur est nécessaire pour passer la vérification.
+        response = browser_page.goto(url, wait_until="domcontentloaded")
+        if response is None or response.status >= 400:
+            status = response.status if response else "aucune réponse"
+            raise RuntimeError(f"Réponse HTTP {status} pour {url}")
+
+        try:
+            browser_page.wait_for_selector("article.prd", timeout=15000)
+        except PlaywrightTimeoutError:
+            pass  # Page sans produit (fin des résultats) : parse_products renverra une liste vide.
+
+        return browser_page.content()
 
     def parse_products(self, html: str) -> List[Product]:
         soup = BeautifulSoup(html, "html.parser")
@@ -31,7 +38,7 @@ class ScraperService:
             product_data = self._extract_product_data(product)
             product_list.append(Product.from_dict(product_data))
         
-        return sorted(product_list, key=lambda x: x.price_value)
+        return product_list
 
     def _extract_product_data(self, product_element) -> dict:
         title = self._get_title(product_element)
@@ -75,21 +82,33 @@ class ScraperService:
 
     def search_products(self, keyword: str, max_pages: int = 100) -> List[Product]:
         all_products = []
-        
-        for page in range(1, max_pages + 1):
-            try:
-                url = f"{self.base_url}/catalog/?q={keyword.replace(' ', '+')}&page={page}"
-                html = self.fetch_page(url)
-                products = self.parse_products(html)
-                
-                if not products:
+        seen_urls = set()
+
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            browser_page = browser.new_page(locale="fr-FR")
+
+            for page in range(1, max_pages + 1):
+                try:
+                    url = f"{self.base_url}/catalog/?q={keyword.replace(' ', '+')}&sort=lowest-price&page={page}"
+                    html = self.fetch_page(browser_page, url)
+                    products = self.parse_products(html)
+
+                    if not products:
+                        break
+
+                    for product in products:
+                        # Jumia répète les annonces sponsorisées d'une page à l'autre.
+                        if product.product_url not in seen_urls:
+                            seen_urls.add(product.product_url)
+                            all_products.append(product)
+                    print(f"Page {page}: {len(products)} produits trouvés")
+
+                except Exception as e:
+                    print(f"Erreur lors de la récupération de la page {page}: {str(e)}")
                     break
-                    
-                all_products.extend(products)
-                print(f"Page {page}: {len(products)} produits trouvés")
-                
-            except Exception as e:
-                print(f"Erreur lors de la récupération de la page {page}: {str(e)}")
-                break
-                
-        return all_products 
+
+            browser.close()
+
+        # Tri sur l'ensemble des pages : trier page par page ne donne pas un ordre global.
+        return sorted(all_products, key=lambda x: x.price_value)
