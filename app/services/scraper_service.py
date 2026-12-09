@@ -1,7 +1,8 @@
+import json
 import re
 import time
 import unicodedata
-from typing import Iterator, List, Optional
+from typing import Dict, Iterable, Iterator, List, Optional
 from bs4 import BeautifulSoup
 from playwright.sync_api import Page, sync_playwright, TimeoutError as PlaywrightTimeoutError
 from app.models.product import Product
@@ -172,3 +173,45 @@ class ScraperService:
                     yield new_products
             finally:
                 browser.close()
+
+    def fetch_product_prices(self, product_urls: Iterable[str]) -> Dict[str, Optional[int]]:
+        """Prix actuel de chaque fiche produit (None si la page n'a pas pu être lue)."""
+        prices = {}
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            try:
+                browser_page = browser.new_page(locale="fr-FR")
+                for url in product_urls:
+                    try:
+                        response = browser_page.goto(url, wait_until="domcontentloaded")
+                        if response is None or response.status >= 400:
+                            raise RuntimeError(f"réponse HTTP {response.status if response else 'absente'}")
+                        browser_page.wait_for_selector('script[type="application/ld+json"]', state="attached", timeout=15000)
+                        prices[url] = self.parse_product_price(browser_page.content())
+                    except Exception as e:
+                        print(f"Prix illisible pour {url} : {e}")
+                        prices[url] = None
+            finally:
+                browser.close()
+        return prices
+
+    @staticmethod
+    def parse_product_price(html: str) -> Optional[int]:
+        # Les données structurées schema.org sont plus stables que les classes CSS de Jumia.
+        soup = BeautifulSoup(html, "html.parser")
+        for script in soup.find_all("script", type="application/ld+json"):
+            try:
+                data = json.loads(script.string or "")
+            except ValueError:
+                continue
+            nodes = data.get("@graph", [data]) if isinstance(data, dict) else data
+            for node in nodes:
+                if isinstance(node, dict) and node.get("@type") == "Product":
+                    offers = node.get("offers") or {}
+                    offer = offers[0] if isinstance(offers, list) and offers else offers
+                    if not isinstance(offer, dict):
+                        continue
+                    price = offer.get("price") or offer.get("lowPrice")
+                    if price:
+                        return round(float(price))
+        return None

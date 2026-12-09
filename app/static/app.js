@@ -1,8 +1,6 @@
-const { animate, inView, stagger } = Motion;
-
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const easeOut = [0.22, 1, 0.36, 1];
-const numberFormat = new Intl.NumberFormat('fr-FR');
+import { animate, easeOut, formatPrice, inView, reduceMotion, stagger } from './utils.js';
+import { openProductSheet } from './product-sheet.js';
+import './favorites.js';
 
 const $ = (id) => document.getElementById(id);
 const hero = $('hero');
@@ -33,8 +31,6 @@ const cards = new Map();  // product_url → carte <li> déjà créée, réutili
 let eventSource = null;
 let searching = false;
 
-const formatPrice = (value) => `${numberFormat.format(value)} FCFA`;
-
 
 /* ---------- Cartes ---------- */
 
@@ -47,7 +43,7 @@ function fillField(card, field, text) {
 function createCard(product) {
     const card = cardTemplate.content.firstElementChild.cloneNode(true);
 
-    card.querySelector('[data-field="link"]').href = product.product_url;
+    card.querySelector('[data-field="open"]').addEventListener('click', () => openProductSheet(product));
 
     const image = card.querySelector('[data-field="image"]');
     image.src = product.image_url;
@@ -61,6 +57,7 @@ function createCard(product) {
     fillField(card, 'discount', product.discount ? `-${product.discount} %` : '');
     fillField(card, 'express', product.express ? 'Express' : '');
     fillField(card, 'rating', product.rating !== null ? `★ ${product.rating.toFixed(1)} (${product.reviews_count} avis)` : '');
+    fillField(card, 'lowest', product.lowest_in_30_days ? '↓ Prix le plus bas depuis 30 jours' : '');
 
     return card;
 }

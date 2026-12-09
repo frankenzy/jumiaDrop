@@ -15,6 +15,7 @@ class Product:
     reviews_count: int = 0
     express: bool = False  # Badge « Jumia Express ».
     relevant: bool = True  # Le titre contient tous les mots recherchés.
+    lowest_in_30_days: bool = False  # Prix actuel inférieur à tous les relevés des 30 derniers jours.
 
     @classmethod
     def from_dict(cls, data: dict) -> 'Product':

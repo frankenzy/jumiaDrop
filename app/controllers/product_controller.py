@@ -1,9 +1,12 @@
 import json
 from flask import Blueprint, Response, current_app, render_template, request
+from app.config.config import Config
+from app.services.price_history_service import PriceHistoryService
 from app.services.scraper_service import ScraperService
 
 product_bp = Blueprint('product', __name__)
 scraper_service = ScraperService()
+price_history = PriceHistoryService(Config.DATABASE_PATH)
 
 
 def server_sent_event(event: str, data) -> str:
@@ -27,6 +30,12 @@ def search_stream():
     def events():
         try:
             for products in scraper_service.stream_search(keyword, max_pages):
+                # Chaque recherche alimente l'historique des prix (un relevé par produit et par jour).
+                prices = {product.product_url: product.price_value for product in products}
+                price_history.record(prices)
+                lowest = price_history.lowest_in_30_days(prices)
+                for product in products:
+                    product.lowest_in_30_days = product.product_url in lowest
                 yield server_sent_event('products', [product.to_dict() for product in products])
         except Exception as e:
             yield server_sent_event('failure', {"message": f"Erreur lors de la récupération des données : {e}"})

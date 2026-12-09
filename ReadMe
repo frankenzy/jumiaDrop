@@ -23,3 +23,15 @@ Les fichiers app/static/app.css et app/static/vendor/motion.js sont générés e
 l'application tourne sans Node. Après une modification des templates ou de app/static/src/input.css :
 npm install
 npm run build        (ou "npm run dev" pour regénérer le CSS à chaque modification)
+
+
+Historique des prix, favoris et alertes Telegram
+- L'historique des prix est enregistré dans instance/cbon.db (SQLite, créé au premier lancement, non versionné).
+- Les favoris sont enregistrés dans le navigateur du visiteur (pas de compte).
+- Alertes Telegram :
+  1. Créer un bot avec @BotFather sur Telegram (commande /newbot) : il donne un jeton et un nom de bot.
+  2. Copier .env.example en .env et renseigner TELEGRAM_BOT_TOKEN et TELEGRAM_BOT_USERNAME (sans le @).
+  3. Lancer le worker dans un second terminal, à côté du site :
+     python worker.py
+     Il relie les visiteurs à Telegram (lien « Démarrer ») et vérifie les alertes toutes les
+     ALERT_CHECK_INTERVAL_MINUTES minutes (180 par défaut).
